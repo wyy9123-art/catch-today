@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff9f2">
+  <title>接住今天｜手机测试版</title>
+  <link rel="stylesheet" href="mobile.css?v=090">
+  <script src="browser.js?v=090" defer></script>
+  <script src="Build/dist.loader.js?v=090" defer></script>
+</head>
+<body>
+  <main class="player">
+    <canvas id="game" aria-label="接住今天，可操作的 Unity 原型"></canvas>
+    <div id="loading" role="status"><strong>接住今天</strong><span id="loading-text">正在加载手机测试版…</span></div>
+  </main>
+  <dialog id="media-dialog" aria-labelledby="media-title">
+    <form method="dialog">
+      <h1 id="media-title"></h1>
+      <p id="media-hint"></p>
+      <input id="picture" type="file" accept="image/*" hidden>
+      <button id="media-action" type="button"></button>
+      <button value="cancel">取消</button>
+    </form>
+  </dialog>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const status = document.querySelector('#loading-text');
+      const canvas = document.querySelector('#game');
+      const build = 'Build/';
+      const fail = error => {
+        status.textContent = '加载失败。请刷新页面，或确认 Safari 已启用 WebGL。';
+        console.error(error);
+      };
+      if (typeof createUnityInstance !== 'function') {
+        fail(new Error('Unity loader did not load'));
+        return;
+      }
+      createUnityInstance(canvas, {
+        dataUrl: build + 'dist.data.unityweb?v=090',
+        frameworkUrl: build + 'dist.framework.js.unityweb?v=090',
+        codeUrl: build + 'dist.wasm.unityweb?v=090',
+        streamingAssetsUrl: 'StreamingAssets',
+        companyName: 'Project Four',
+        productName: 'Catch Today',
+        productVersion: '0.9.0',
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+        showBanner: (message, type) => { if (type === 'error') fail(message); }
+      }, progress => {
+        status.textContent = `正在加载手机测试版 ${Math.round(progress * 100)}%`;
+      }).then(instance => {
+        window.CatchTodayBrowser.connect(instance);
+        document.querySelector('#loading').hidden = true;
+      }).catch(fail);
+    });
+  </script>
+</body>
+</html>
