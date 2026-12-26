@@ -144,7 +144,42 @@
     }
   }
 
+  // Real text controls allow composition with the iOS keyboard inside the Unity layout.
+  const edits = new Map();
+  function layoutFields(){
+    const r=document.querySelector('#game').getBoundingClientRect();
+    for(const el of edits.values()){
+      const f=el.field;
+      Object.assign(el.style,{left:r.left+f.x*r.width+'px',top:r.top+f.y*r.height+'px',
+        width:f.w*r.width+'px',height:f.h*r.height+'px',fontSize:Math.max(16,Math.min(20,f.h*r.height*.36))+'px'});
+    }
+  }
+  window.addEventListener('resize',layoutFields);
   window.CatchTodayBrowser = {
+    fields(target, fields){
+      for(const [key,el] of edits)if(!fields.some(f=>f.id===key)){
+        edits.delete(key);el.remove();
+      }
+      for(const f of fields){
+        let el=edits.get(f.id);
+        if(!el){
+          el=document.createElement('input');el.type='text';el.autocomplete='off';el.spellcheck=false;
+          el.enterKeyHint='done';el.className='garden-input';el.setAttribute('aria-label',f.label);
+          if(f.limit>0)el.maxLength=f.limit;
+          if(f.label==='故事素材')el.placeholder='写下想放进故事的小事';
+          const send=()=>{if(edits.has(f.id))player?.SendMessage(target,'GardenTyped',JSON.stringify({id:f.id,value:el.value}))};
+          el.addEventListener('input',e=>{if(!e.isComposing)send()});
+          el.addEventListener('compositionend',send);
+          el.addEventListener('blur',send);
+          el.addEventListener('focus',()=>el.select());
+          el.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();el.blur()}});
+          edits.set(f.id,el);document.body.appendChild(el);
+        }
+        el.field=f;
+        if(document.activeElement!==el&&el.value!==f.value)el.value=f.value;
+      }
+      layoutFields();
+    },
     connect(instance) { player = instance; },
     storageFailed(target) { if (target) player?.SendMessage(target, 'BrowserStorageFailed'); },
     pickImage(target, id) {

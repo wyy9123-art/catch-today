@@ -42,3 +42,11 @@ h1 { margin: 0; font-size: 1.35rem; }
 p { margin: .6rem 0 1rem; }
 button { min-height: 44px; padding: .55rem 1rem; border-radius: 1rem; border: 1.5px solid white; background: #fff9f099; box-shadow: 0 4px 12px #9955181c; color: inherit; font: inherit; }
 #media-action { background: linear-gradient(#ffde93,#fbd07b); font-weight: 700; }
+
+.garden-input {
+  position:fixed;z-index:3;border:0;border-radius:30px;outline:none;
+  background:transparent;color:transparent;caret-color:#503823;
+  font:inherit;padding:0 16px;appearance:none;-webkit-appearance:none;
+}
+.garden-input::placeholder {color:#806950;opacity:1}
+.garden-input:focus {background:#fff8ec;color:#362d22;box-shadow:0 0 0 2px #f8cd83}
