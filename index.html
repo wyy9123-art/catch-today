@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fff9f2">
   <title>接住今天｜手机测试版</title>
-  <link rel="stylesheet" href="mobile.css?v=090">
-  <script src="browser.js?v=090" defer></script>
-  <script src="Build/dist.loader.js?v=090" defer></script>
+  <link rel="stylesheet" href="mobile.css?v=100">
+  <script src="browser.js?v=100" defer></script>
+  <script src="Build/dist.loader.js?v=100" defer></script>
 </head>
 <body>
   <main class="player">
@@ -37,13 +37,13 @@
         return;
       }
       createUnityInstance(canvas, {
-        dataUrl: build + 'dist.data.unityweb?v=090',
-        frameworkUrl: build + 'dist.framework.js.unityweb?v=090',
-        codeUrl: build + 'dist.wasm.unityweb?v=090',
+        dataUrl: build + 'dist.data.unityweb?v=100',
+        frameworkUrl: build + 'dist.framework.js.unityweb?v=100',
+        codeUrl: build + 'dist.wasm.unityweb?v=100',
         streamingAssetsUrl: 'StreamingAssets',
         companyName: 'Project Four',
         productName: 'Catch Today',
-        productVersion: '0.9.0',
+        productVersion: '1.0.0',
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
         showBanner: (message, type) => { if (type === 'error') fail(message); }
       }, progress => {

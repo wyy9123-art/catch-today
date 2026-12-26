@@ -219,5 +219,25 @@ window.PaperFeed = (() => {
   }
   document.addEventListener('visibilitychange',()=>{ if (document.hidden) stop(); });
   addEventListener('pagehide',stop);
-  return {start,read,stop};
+  function portrait(heap,ptr,width,height,sx,sy) {
+    const s=state;if(!s||!s.video.videoWidth)return;
+    if(!s.full){
+      const c=document.createElement('canvas');c.width=width;c.height=height;
+      s.full=c.getContext('2d',{willReadFrequently:true});s.full.setTransform(1,0,0,-1,0,height);
+    }
+    const v=s.video,w=v.videoWidth,h=v.videoHeight,side=Math.min(w,h),dw=w*width*sx/side,dh=h*height*sy/side;
+    const ctx=s.full,x=(width-dw)/2,y=(height-dh)/2;
+    ctx.drawImage(v,x,y,dw,dh);
+    // Extend only the edges outside the actual sensor. Keep the scan square at 1:1.
+    if(x>0){
+      ctx.drawImage(v,0,0,1,h,0,y,x+1,dh);
+      ctx.drawImage(v,w-1,0,1,h,width-x-1,y,x+1,dh);
+    }
+    if(y>0){
+      ctx.drawImage(s.full.canvas,0,Math.floor(height-y-1),width,1,0,0,width,y+1);
+      ctx.drawImage(s.full.canvas,0,Math.ceil(y),width,1,0,height-y-1,width,y+1);
+    }
+    heap.set(ctx.getImageData(0,0,width,height).data,ptr);
+  }
+  return {start,read,stop,portrait};
 })();
