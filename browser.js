@@ -236,10 +236,10 @@ window.PaperFeed = (() => {
       await video.play();
     } catch (e) { s.failed = true; }
   }
-  function read(heap, ptr, n) {
+  function read(heap, ptr, n, sx=1, sy=1) {
     const s = state;
     if (!s || s.failed) return -1;
-    const v = s.video, w = v.videoWidth, h = v.videoHeight, side = Math.min(w,h);
+    const v = s.video, w = v.videoWidth, h = v.videoHeight, side = Math.min(w*sx,h*sy);
     if (v.readyState < 2 || !side) return 0;
     try {
       if (!s.ctx) {
@@ -260,18 +260,12 @@ window.PaperFeed = (() => {
       const c=document.createElement('canvas');c.width=width;c.height=height;
       s.full=c.getContext('2d',{willReadFrequently:true});s.full.setTransform(1,0,0,-1,0,height);
     }
-    const v=s.video,w=v.videoWidth,h=v.videoHeight,side=Math.min(w,h),dw=w*width*sx/side,dh=h*height*sy/side;
-    const ctx=s.full,x=(width-dw)/2,y=(height-dh)/2;
-    ctx.drawImage(v,x,y,dw,dh);
-    // Extend only the edges outside the actual sensor. Keep the scan square at 1:1.
-    if(x>0){
-      ctx.drawImage(v,0,0,1,h,0,y,x+1,dh);
-      ctx.drawImage(v,w-1,0,1,h,width-x-1,y,x+1,dh);
-    }
-    if(y>0){
-      ctx.drawImage(s.full.canvas,0,Math.floor(height-y-1),width,1,0,0,width,y+1);
-      ctx.drawImage(s.full.canvas,0,Math.ceil(y),width,1,0,height-y-1,width,y+1);
-    }
+    // The same centred square is used in read(). Fit the live sensor to the
+    // whole viewport, clipping excess at the sides instead of repeating edges.
+    const v=s.video,w=v.videoWidth,h=v.videoHeight,side=Math.min(w*sx,h*sy);
+    const cropW=Math.min(w,side/sx),cropH=Math.min(h,side/sy);
+    const ctx=s.full;
+    ctx.drawImage(v,(w-cropW)/2,(h-cropH)/2,cropW,cropH,0,0,width,height);
     heap.set(ctx.getImageData(0,0,width,height).data,ptr);
   }
   return {start,read,stop,portrait};

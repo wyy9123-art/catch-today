@@ -50,3 +50,5 @@ button { min-height: 44px; padding: .55rem 1rem; border-radius: 1rem; border: 1.
 }
 .garden-input::placeholder {color:#806950;opacity:1}
 .garden-input:focus {background:#fff8ec;color:#362d22;box-shadow:0 0 0 2px #f8cd83}
+
+.player.camera-open { padding:0; }
