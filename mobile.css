@@ -52,3 +52,6 @@ button { min-height: 44px; padding: .55rem 1rem; border-radius: 1rem; border: 1.
 .garden-input:focus {background:#fff8ec;color:#362d22;box-shadow:0 0 0 2px #f8cd83}
 
 .player.camera-open { padding:0; }
+dialog input[type=password]{width:100%;border:1px solid white;border-radius:18px;background:#ffffffb3;font:inherit;font-size:20px;padding:14px;color:#453325}
+#verify{background:#ffdc94;min-width:48%}
+dialog.family-check::backdrop{background:#fff6ec}

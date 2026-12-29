@@ -156,6 +156,45 @@
   }
   window.addEventListener('resize',layoutFields);
   window.CatchTodayBrowser = {
+    async check(target,key){
+      const done=value=>player.SendMessage(target,'FamilyChecked',value);
+      const name='catch-today-family-pin-v1';
+      let saved;
+      try{saved=JSON.parse(localStorage.getItem(name));if(!crypto.subtle)throw Error()}
+      catch{alert('请在允许本机存储的 Safari 中打开。');done('cancel');return}
+      const box=document.createElement('dialog');
+      box.className='family-check';box.innerHTML='<form><h1></h1><p></p><input aria-label="家长口令" type="password" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required placeholder="6 位数字"><p role="status"></p><button type="submit" id="verify">确认</button> <button type="button">取消</button></form>';
+      const pin=box.querySelector('input'),hint=box.querySelector('p'),msg=box.querySelector('[role=status]'),submit=box.querySelector('#verify');
+      box.querySelector('h1').textContent=saved?'家长验证':'设置家长口令';
+      hint.textContent=saved?'请输入本机的 6 位家长口令。':'首次使用请交给家长设置。仅用于这台设备的角色切换与故事确认，请记好口令。';
+      let first='',running=false,pass=false;
+      box.querySelector('[type=button]').onclick=()=>{if(!running)box.close()};
+      box.oncancel=e=>{if(running)e.preventDefault()};
+      box.onclose=()=>{pin.value='';first='';box.remove();done(pass?key:'cancel')};
+      box.querySelector('form').onsubmit=async e=>{
+        e.preventDefault();if(running)return;
+        const value=pin.value;pin.value='';
+        if(!saved&&!first){first=value;hint.textContent='请再次输入相同的 6 位口令。';pin.focus();return}
+        if(!saved&&first!==value){first='';msg.textContent='两次输入不同，请重新设置。';hint.textContent='请设置 6 位家长口令。';pin.focus();return}
+        running=submit.disabled=true;
+        try{
+          const block=name+'-tries',tries=JSON.parse(localStorage.getItem(block)||'{}');
+          if(tries.until>Date.now()){msg.textContent='请稍后再试。';return}
+          const salt=saved?new Uint8Array(saved.salt):crypto.getRandomValues(new Uint8Array(16));
+          const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(value),'PBKDF2',false,['deriveBits']);
+          const hash=Array.from(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,256))).join('.');
+          if(saved&&hash!==saved.hash){
+            const count=(tries.count||0)+1;
+            localStorage.setItem(block,JSON.stringify({count,until:count>=5?Date.now()+30000:0}));
+            msg.textContent=count>=5?'请等 30 秒再试。':'口令不对，请重试。';pin.focus();return;
+          }
+          if(!saved)localStorage.setItem(name,JSON.stringify({salt:Array.from(salt),hash}));
+          localStorage.removeItem(block);pass=true;box.close();
+        }catch{msg.textContent='无法验证，请检查浏览器存储权限。'}
+        finally{running=submit.disabled=false}
+      };
+      document.body.appendChild(box);box.showModal();pin.focus();
+    },
     fields(target, fields){
       for(const [key,el] of edits)if(!fields.some(f=>f.id===key)){
         edits.delete(key);el.remove();

@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#fff9f2">
   <meta name="garden-gateway" content="https://catch-today-stories.story27.workers.dev">
   <title>接住今天｜手机测试版</title>
-  <link rel="stylesheet" href="mobile.css?v=113">
-  <script src="browser.js?v=113" defer></script>
-  <script src="Build/dist.loader.js?v=113" defer></script>
+  <link rel="stylesheet" href="mobile.css?v=120">
+  <script src="browser.js?v=120" defer></script>
+  <script src="Build/dist.loader.js?v=120" defer></script>
 </head>
 <body>
   <main class="player">
@@ -38,13 +38,13 @@
         return;
       }
       createUnityInstance(canvas, {
-        dataUrl: build + 'dist.data.unityweb?v=113',
-        frameworkUrl: build + 'dist.framework.js.unityweb?v=113',
-        codeUrl: build + 'dist.wasm.unityweb?v=113',
+        dataUrl: build + 'dist.data.unityweb?v=120',
+        frameworkUrl: build + 'dist.framework.js.unityweb?v=120',
+        codeUrl: build + 'dist.wasm.unityweb?v=120',
         streamingAssetsUrl: 'StreamingAssets',
         companyName: 'Project Four',
         productName: 'Catch Today',
-        productVersion: '1.1.3',
+        productVersion: '1.2.0',
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
         showBanner: (message, type) => { if (type === 'error') fail(message); }
       }, progress => {
