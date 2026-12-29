@@ -205,6 +205,7 @@
           el=document.createElement('input');el.type='text';el.autocomplete='off';el.spellcheck=false;
           el.enterKeyHint='done';el.className='garden-input';el.setAttribute('aria-label',f.label);
           if(f.limit>0)el.maxLength=f.limit;
+          if(f.label==='配对码'){el.inputMode='numeric';el.placeholder='12 位配对码'}
           if(f.label==='故事素材')el.placeholder='写下想放进故事的小事';
           const send=()=>{if(edits.has(f.id))player?.SendMessage(target,'GardenTyped',JSON.stringify({id:f.id,value:el.value}))};
           el.addEventListener('input',e=>{if(!e.isComposing)send()});
