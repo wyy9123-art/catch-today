@@ -49,7 +49,7 @@
     if (!request || request.kind !== 'image' || !picker.files.length) return;
     const file = picker.files[0];
     if (file.size > 20 * 1024 * 1024) {
-      finish(request, 'BrowserMediaFailed', { message: '请选择 20 MB 以内的图片。' });
+      finish(request, 'BrowserMediaFailed', { message: '20 MB以内の画像を選んでください。' });
       return;
     }
     action.disabled = true;
@@ -68,7 +68,7 @@
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
       finish(request, 'BrowserImageReady', { data: canvas.toDataURL('image/jpeg', .92).split(',')[1] });
     } catch {
-      finish(request, 'BrowserMediaFailed', { message: '这张图片无法打开，请试一张 JPG 或 PNG。' });
+      finish(request, 'BrowserMediaFailed', { message: '画像を開けません。JPGかPNGを選んでください。' });
     } finally {
       URL.revokeObjectURL(url);
     }
@@ -114,7 +114,7 @@
         data: await toBase64(new Blob([wave.buffer], { type: 'audio/wav' }))
       });
     } catch {
-      finish(request, 'BrowserMediaFailed', { message: '这段声音无法读取，请重新录一段。' });
+      finish(request, 'BrowserMediaFailed', { message: '音声を読み込めません。もう一度録音してください。' });
     }
   }
 
@@ -134,13 +134,13 @@
         request.stream.getTracks().forEach(track => track.stop());
         if (current === request) encodeVoice(request);
       };
-      request.recorder.onerror = () => finish(request, 'BrowserMediaFailed', { message: '录音中断，请重新开始。' });
+      request.recorder.onerror = () => finish(request, 'BrowserMediaFailed', { message: '録音が中断されました。もう一度お試しください。' });
       request.recorder.start();
       request.limit = setTimeout(() => window.CatchTodayBrowser.stopVoice(request.id), MAX_SECONDS * 1000);
       dialog.close();
       notify(request, 'BrowserVoiceStarted');
     } catch {
-      finish(request, 'BrowserMediaFailed', { message: '无法使用麦克风。请检查 Safari 的网站权限后重试。' });
+      finish(request, 'BrowserMediaFailed', { message: 'Safari の設定でマイクを許可してください。' });
     }
   }
 
@@ -161,12 +161,12 @@
       const name='catch-today-family-pin-v1';
       let saved;
       try{saved=JSON.parse(localStorage.getItem(name));if(!crypto.subtle)throw Error()}
-      catch{alert('请在允许本机存储的 Safari 中打开。');done('cancel');return}
+      catch{alert('Safari でサイトへの保存を許可してください。');done('cancel');return}
       const box=document.createElement('dialog');
-      box.className='family-check';box.innerHTML='<form><h1></h1><p></p><input aria-label="家长口令" type="password" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required placeholder="6 位数字"><p role="status"></p><button type="submit" id="verify">确认</button> <button type="button">取消</button></form>';
+      box.className='family-check';box.innerHTML='<form><h1></h1><p></p><input aria-label="暗証番号" type="password" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required placeholder="数字6桁"><p role="status"></p><button type="submit" id="verify">確認</button> <button type="button">キャンセル</button></form>';
       const pin=box.querySelector('input'),hint=box.querySelector('p'),msg=box.querySelector('[role=status]'),submit=box.querySelector('#verify');
-      box.querySelector('h1').textContent=saved?'家长验证':'设置家长口令';
-      hint.textContent=saved?'请输入本机的 6 位家长口令。':'首次使用请交给家长设置。仅用于这台设备的角色切换与故事确认，请记好口令。';
+      box.querySelector('h1').textContent=saved?'保護者の確認':'保護者用の暗証番号を設定';
+      hint.textContent=saved?'この端末の暗証番号を入力してください。':'保護者の方が設定してください。ログインと物語の確認に使います。この端末専用です。';
       let first='',running=false,pass=false;
       box.querySelector('[type=button]').onclick=()=>{if(!running)box.close()};
       box.oncancel=e=>{if(running)e.preventDefault()};
@@ -174,23 +174,23 @@
       box.querySelector('form').onsubmit=async e=>{
         e.preventDefault();if(running)return;
         const value=pin.value;pin.value='';
-        if(!saved&&!first){first=value;hint.textContent='请再次输入相同的 6 位口令。';pin.focus();return}
-        if(!saved&&first!==value){first='';msg.textContent='两次输入不同，请重新设置。';hint.textContent='请设置 6 位家长口令。';pin.focus();return}
+        if(!saved&&!first){first=value;hint.textContent='確認のため、同じ番号をもう一度入力してください。';pin.focus();return}
+        if(!saved&&first!==value){first='';msg.textContent='番号が一致しません。初めからやり直してください。';hint.textContent='6桁の暗証番号を設定してください。';pin.focus();return}
         running=submit.disabled=true;
         try{
           const block=name+'-tries',tries=JSON.parse(localStorage.getItem(block)||'{}');
-          if(tries.until>Date.now()){msg.textContent='请稍后再试。';return}
+          if(tries.until>Date.now()){msg.textContent='少し待ってからもう一度お試しください。';return}
           const salt=saved?new Uint8Array(saved.salt):crypto.getRandomValues(new Uint8Array(16));
           const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(value),'PBKDF2',false,['deriveBits']);
           const hash=Array.from(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,256))).join('.');
           if(saved&&hash!==saved.hash){
             const count=(tries.count||0)+1;
             localStorage.setItem(block,JSON.stringify({count,until:count>=5?Date.now()+30000:0}));
-            msg.textContent=count>=5?'请等 30 秒再试。':'口令不对，请重试。';pin.focus();return;
+            msg.textContent=count>=5?'30秒後にもう一度お試しください。':'暗証番号が違います。';pin.focus();return;
           }
           if(!saved)localStorage.setItem(name,JSON.stringify({salt:Array.from(salt),hash}));
           localStorage.removeItem(block);pass=true;box.close();
-        }catch{msg.textContent='无法验证，请检查浏览器存储权限。'}
+        }catch{msg.textContent='サイトへの保存を許可してください。'}
         finally{running=submit.disabled=false}
       };
       document.body.appendChild(box);box.showModal();pin.focus();
@@ -205,8 +205,8 @@
           el=document.createElement('input');el.type='text';el.autocomplete='off';el.spellcheck=false;
           el.enterKeyHint='done';el.className='garden-input';el.setAttribute('aria-label',f.label);
           if(f.limit>0)el.maxLength=f.limit;
-          if(f.label==='配对码'){el.inputMode='numeric';el.placeholder='12 位配对码'}
-          if(f.label==='故事素材')el.placeholder='写下想放进故事的小事';
+          if(f.label==='ペアリングコード'){el.inputMode='numeric';el.placeholder='12桁のコード'}
+          if(f.label==='物語の素材')el.placeholder='物語に入れたいこと';
           const send=()=>{if(edits.has(f.id))player?.SendMessage(target,'GardenTyped',JSON.stringify({id:f.id,value:el.value}))};
           el.addEventListener('input',e=>{if(!e.isComposing)send()});
           el.addEventListener('compositionend',send);
@@ -223,7 +223,7 @@
     connect(instance) { player = instance; },
     storageFailed(target) { if (target) player?.SendMessage(target, 'BrowserStorageFailed'); },
     pickImage(target, id) {
-      ask({ target, id, kind: 'image' }, '选择植物原画', '可从相册选择或用相机拍摄。', '打开相机或相册', () => {
+      ask({ target, id, kind: 'image' }, '植物の絵をえらぶ', '写真をえらぶか、カメラで撮ってね。', '写真・カメラ', () => {
         picker.value = '';
         picker.click();
       });
@@ -231,10 +231,10 @@
     startVoice(target, id) {
       const request = { target, id, kind: 'voice' };
       if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder || !window.AudioContext) {
-        notify(request, 'BrowserMediaFailed', { message: '网页录音需要支持麦克风的 HTTPS 页面。' });
+        notify(request, 'BrowserMediaFailed', { message: 'マイクを使える環境で開いてください。' });
         return;
       }
-      ask(request, '开始录音', 'Safari 可能会请求麦克风权限。', '启用麦克风并录音', record);
+      ask(request, '録音する', 'Safari からマイクの許可を求められることがあります。', 'マイクを使って録音', record);
     },
     stopVoice(id) {
       if (current?.id === id && current.recorder?.state === 'recording') current.recorder.stop();
